@@ -90,13 +90,21 @@ repository if you uninstall the plugin.
 | File | Written by | Holds |
 |---|---|---|
 | `docs/north-star.md` | `north-star`, written with you | The project's goal, and the bar each unit is judged against |
+| `docs/concept.md` | `shared-concept`, with you | The agreed scope and architecture |
+| `docs/glossary.md` | `shared-concept`, with you | Terms people and modules use in common |
+| `docs/modules.md` | `shared-concept`, with you | Module responsibilities, interfaces, and boundary checks. A founding sketch can omit a separate map when it adds little |
 | `docs/brainstorms/` | `brainstorm` | One file per unit: the problem in your words, who it serves, the options |
 | `docs/plans/` | `plan` | One plan per unit, with its state (`draft`, `reviewed`, `approved`) |
 | `docs/solutions/README.md` | `compound` | The index of the solution write-ups beside it |
-| `docs/resume.md` | `compact`, `compound` | Where the work stands, the next action, and every ruling in force, verbatim |
+| `docs/resume.md` | `compact`, `compound`, `shared-concept` | The next action for current work, open interviews, and active rulings |
 | `docs/rulings.md` | the first time your words are recorded | Your rulings, verbatim |
 | `docs/device-verification-queue.md` | `work`, when a check needs hardware or a time not yet come | Checks still owed, each with its exact protocol |
 | `.claude/reviewer-roster.md` | you, and optional | Extra reviewers for your repository (see the README) |
+
+Start a substantial new project without a North Star and Methodical begins with Shared Concept.
+In an existing repository, invoke `/methodical:shared-concept` to agree on the overall design or
+a specific boundary. Invoke it again to resume a paused interview. Projects with code that go
+through Shared Concept record their actual module map. [How Shared Concept works](the-loop.md#shared-concept)
 
 **A North Star that already lives elsewhere.** The North Star is a project's own guide, so an adopting project often
 has one already, for example `docs/standards/north-star.md`. The skills read `docs/north-star.md` and do not follow a
@@ -111,9 +119,15 @@ the full text:
 The full text is in [docs/standards/north-star.md](standards/north-star.md).
 ```
 
+Or let the `north-star` step write it from your document: say yes when it asks whether you have one, then @-mention, attach, paste or link it (paste it or export it to PDF if it is a Word file).
+
+Keep private goal details and source pointers out of the tracked summary. Use an approved public label for a private source or omit its attribution.
+
 **Tracked or private.** Before Methodical first writes your own words into a file, it asks whether
 they go in tracked `docs/` or in `docs/private/`. If you choose private, it adds `docs/private/` to
-`.gitignore`, and `resume.md`, `brainstorms/` and every ruling live there instead.
+`.gitignore`, and `resume.md`, `brainstorms/` and every ruling live there instead. The concept,
+glossary, and module map can also live there when confidential. The North Star stays at
+`docs/north-star.md` with a summary you approve for tracking.
 
 **The roster and `.gitignore`.** Many repositories ignore `.claude/*`. Git then never commits
 `.claude/reviewer-roster.md` unless a later line re-includes it:

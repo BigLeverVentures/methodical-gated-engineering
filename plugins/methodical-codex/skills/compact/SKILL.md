@@ -32,12 +32,19 @@ time with the current state:
 
 - **Where things are**: the branch, the base commit, the last commit, what is merged.
 - **Next action**: the step the loop is on and the first thing to do on resuming.
-- **Rulings**: every ruling the user has given that is still in force, **verbatim**, with its date
-  and what it rules on. Why: the summary a compaction writes is a paraphrase.
+- **Rulings**: every ruling still in force, **verbatim**, with its date and scope, in its
+  authorized tracked or private location. Apply scoped privacy before copying a ruling. Why: the summary a compaction writes is a paraphrase.
 - **Open findings and owed items**: review findings not yet fixed, open questions waiting on a
   ruling, entries in `docs/device-verification-queue.md`.
 
-Write rulings into the resume point the moment they are given, not only at this step. Why: a
+When rewriting the resume, preserve each open interview under `## Shared Concept` in its
+existing tracked or private file, including its next action, origin, affected unit and return
+step. Keep other active unit state and keep private entries out of tracked output. Before a plan
+exists, the chosen resume file still supports a fresh Shared Concept invocation. Runtime
+checkpoint currency still requires the existing finalizer receipt. Why: a paused interview can
+be resumed before a unit has an approved plan.
+
+Write each ruling into its authorized resume location the moment it is given, not only at this step. Why: a
 compaction can happen before this step runs, and anything only in the chat is gone after it.
 
 ## Where the user's words go
@@ -58,8 +65,8 @@ Read `${PLUGIN_ROOT}/rules/user-words.md` and follow it before writing the user'
    resume point was saved, tell the user how to run the host's manual compact action.
    Why: the resume point preserves decisions the host summary may omit.
 
-On resuming in a new or compacted session, read the resume point at the chosen path before any work,
-then announce the step it names.
+On resuming in a new or compacted session, read both canonical resume files when present before any work.
+Resume the selected active unit or matching interview and announce its step.
 
 ## When it hands on
 

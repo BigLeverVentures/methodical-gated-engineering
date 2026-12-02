@@ -23,6 +23,12 @@ a memory pointer alone is not the compound step.
   uses a standing grant and never closes the unit. Why: a compaction can come at any moment, and the
   unit is not finished then.
 
+In either mode, read both canonical resume files when present. Preserve every open interview under `## Shared Concept` in its existing tracked
+or private resume file, including its next action and return step. Apply scoped privacy to
+every ruling before copying it. Keep unrelated active unit state intact. A tracked resume can
+carry only a nonidentifying marker for private state. Why: a checkpoint or
+unit closure can happen while a separate architecture discussion is still open.
+
 ## Checkpoint
 
 Do this instead of the rest of the skill for either checkpoint argument or an explicit request to
@@ -44,7 +50,9 @@ compound and compact together. It is one turn: it says what it did and never end
 5. **Publish and verify, last.** Follow the finalization protocol and parent-authored Work template in
    `${METHODICAL_ROOT}/reference/native-routing.md`. Finish the resume point, verbatim rulings, lesson index,
    tests, commits and all relevant-state records first. Include the chosen resume file as the required
-   `methodical:resume` capture; include required support at its original path. Derive the binding from the
+   `methodical:resume` capture. If both canonical resume files exist, also include the required
+   `methodical:resume-companion` capture of the other original. Include required support at its
+   original path. Derive the binding from the
    existing approved unit and current routing state. Write the Work input under `.methodical/evidence/`.
    The final tool call is the overlay's `checkpoint-finalize` runtime command. It publishes the production
    bundle and performs a read-only freshness check in that same invocation. Only its successful
@@ -61,6 +69,11 @@ boundary" in the handoff, and finish. If the unit solved nothing non-obvious, st
 point and attempt portable finalization.
 
 ## What it produces (closure)
+
+If this unit changed a design covered by Shared Concept records, confirm that those records
+reflect the implemented and authorized design. Retain their pointers in the resume point, in the
+chosen private location for private records. Return a missing update through Work and Work Review
+before closure. Why: compounding preserves the reviewed architecture and lessons from it.
 
 1. **One write-up per non-obvious problem solved**, made from
    `${METHODICAL_ROOT}/templates/solution.md` into `docs/solutions/<category>/<slug>.md`. Reuse a

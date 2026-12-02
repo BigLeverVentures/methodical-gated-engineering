@@ -11,7 +11,7 @@ set -uo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 plugin="${repo}/plugins/methodical"
-required=(brainstorm north-star plan deepen plan-review work work-review compound compact)
+required=(shared-concept brainstorm north-star plan deepen plan-review work work-review compound compact)
 # Identifier patterns: the shared public list, plus any reference to the user's real config
 # (a skill must never point there), plus the private list when this checkout has it.
 # shellcheck source=lib/identifier-patterns.bash

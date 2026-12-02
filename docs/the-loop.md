@@ -28,16 +28,22 @@ session the observer is you, at each gate.
 
 ## The steps
 
-brainstorm → north-star → plan → deepen → plan-review → work → work-review → compound → compact
+**Project founding:** shared-concept → approve the North Star → first unit
+
+**Work unit:** brainstorm → north-star → plan → deepen → plan-review → work → work-review → compound → compact
+
+Shared Concept establishes the design and helps you create a North Star for a new project.
+You can also run `/methodical:shared-concept` in an existing repository.
 
 | Step | Runs when | Produces | Stops for you? |
 |---|---|---|---|
+| shared-concept | Substantial project founding, explicit invocation, or a focused design decision | Agreed design, vocabulary, and module boundaries as needed | Yes, to confirm the design |
 | brainstorm | A new unit of work with no plan yet | `docs/brainstorms/` | Questions are batched into one short list |
-| north-star | After the brainstorm, before the plan; or when the repo has no written goal | `docs/north-star.md` once; the unit's statement every time | Yes, to write or change the project's goal |
+| north-star | After brainstorm and before planning. Reuses the goal approved at founding, or establishes the goal for an existing repository that needs one | `docs/north-star.md` once; the unit's statement every time | Yes, to write or change the project's goal |
 | plan | Before anything is built, unless you say to skip it for that request | `docs/plans/<date>-<slug>.md`, `state: draft` | No |
 | deepen | Two or more risk triggers hold, or the plan's base is stale | Findings folded into the plan | Only for a check that costs money or cannot be undone |
 | plan-review | Always, follow-ups included, unless you waive it | `state: reviewed`, then "Approve this plan?" | Yes: only your yes sets `state: approved` |
-| work | The plan reads `state: approved`, or you waived the plan | Commits on a short-lived branch | Only for money or irreversible acts |
+| work | The plan reads `state: approved`, or you waived the plan | Commits on a short-lived branch | For material deviations from your rulings, money or irreversible acts |
 | work-review | The approach is built and the tests pass; never skipped unless you waive it | Seat lines and fixes | No |
 | compound | After every work review | A `docs/solutions/` write-up, indexed, for each non-obvious problem solved; the resume point | Yes: "Merge when green?", unless a standing merge grant |
 | compact | When the context window is half full, or when you say so; not after every merge | `docs/resume.md` (or `docs/private/resume.md`), every ruling verbatim | You run `/compact` |
@@ -47,6 +53,31 @@ trigger holds runs without asking, in the same turn as the one before.** Methodi
 turn by only naming the next step; a check that can only run later is recorded as owed and holds nothing. Why:
 routine prompts train a reflexive yes, and a reflexive yes is no ruling at all. The loop stops only
 for your rulings, for money, and for acts that cannot be undone.
+
+## Shared Concept
+
+Shared Concept helps you agree on an architecture that fits the project. A small project can settle
+it in a short exchange. A larger project may need several rounds to settle what it does, how its
+parts fit, and what each module promises. You confirm a plain-language summary of the design before
+it becomes the working reference. If the project already has a North Star, the interview uses it.
+
+You can pause the interview and return with `/methodical:shared-concept`. The resume record keeps
+the next branch of the interview and where to return in the unit loop, if a unit started it. The
+session reads an existing glossary at startup. Unit brainstorms use the confirmed concept, shared
+vocabulary and any module map. See
+[where the records live](setup.md#what-the-loop-writes).
+
+A routine unit follows the usual brainstorm and planning steps. If it is hard to frame because
+module responsibilities, interfaces, or linked design decisions are unsettled, Methodical offers
+one focused session and names the question it would settle. When the design is already clear,
+technical difficulty belongs in planning and deepen.
+
+If a unit would change the agreed scope, module structure, an interface, or the meaning of a shared
+term, Methodical names the change and its consequence. You can rule directly on a bounded change or
+revisit the affected design in a focused session. If you put off the decision, unrelated work can
+continue and the affected change stays out of scope. A shared term that adds to the glossary
+without changing an agreement can be flagged for review. Concept confirmation and unit plan
+approval are separate decisions.
 
 ## The gates
 

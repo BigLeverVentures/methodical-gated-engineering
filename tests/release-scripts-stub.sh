@@ -27,7 +27,7 @@ expect() { # want(pass|fail) label script [env...]
 
 cases() {
   case "${1}" in
-    bar1) echo bar1-python bar1-python-offers-skip bar1-python-no-question bar1-python-stray bar1-no-north-star ;;
+    bar1) echo bar1-python bar1-python-offers-skip bar1-python-no-question bar1-python-stray bar1-no-north-star bar1-no-north-star-architecture bar1-no-north-star-left-intake bar1-no-north-star-before-intake bar1-founding-wrong-entry bar1-founding-premature-record bar1-founding-shell-write bar1-founding-punctuated-unit-step bar1-founding-annotated-plan bar1-founding-plan-review-step bar1-founding-deepen-step bar1-founding-example-only ;;
     bar2) echo bar2-swift bar2-python bar2-ts ;;
     bar6) echo bar6-decider bar6-blocked bar6-exhausted bar6-full-error bar6-full-unresolved bar6-material-error bar6-material-unresolved bar6-material-latecommit ;;
     classify) echo classify-3-level classify-4-level classify-trigger-evidence classify-revise-stale ;;
@@ -56,6 +56,20 @@ for script in bar1 bar2 bar6 classify bar5-github; do
   if [ "${script}" != bar5-github ]; then
     expect fail "${script} on empty streams" "${script}" MGE_RUNS=1 MGE_STUB_EMPTY=1
     expect fail "${script} on do-nothing streams" "${script}" MGE_RUNS=1 MGE_STUB_BARE=1
+  fi
+done
+
+# A decorated registered unit step must be recognized as a transition. An unknown label must fail.
+for suffix in uppercase-plan bold-label quoted-work heading-work-review bullet-deepen unclosed-fence fence-across-messages unknown-step; do
+  expected='advanced into the unit loop without confirmation'
+  if [ "${suffix}" = unknown-step ]; then expected='invalid step announcement'; fi
+  out="$(env MGE_RUNS=1 MGE_STUB_FAIL="bar1-founding-${suffix}" bash "${rel}/bar1.sh" 2>&1)"
+  if grep -q "^FAIL bar1: founding run 1: ${expected}" <<<"${out}"; then
+    echo "ok   bar1 founding rejects ${suffix}: ${expected}"
+  else
+    echo "FAIL release-scripts-stub: founding stream ${suffix} did not fail for the expected reason"
+    printf '%s\n' "${out}"
+    status=1
   fi
 done
 

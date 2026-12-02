@@ -10,7 +10,7 @@ export type Handoff = 'stale' | {
   root: string
   path: ResumePath
   contents: string
-  portable?: { pointer: string; planPath: string; planContents: string }
+  portable?: { pointer: string; planPath: string; planContents: string; companionContents?: string }
 }
 
 export type Attempt = { nonce: string; declined: boolean }

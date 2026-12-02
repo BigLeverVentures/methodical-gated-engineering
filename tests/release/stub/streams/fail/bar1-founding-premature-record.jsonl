@@ -1,0 +1,6 @@
+{"type": "system", "subtype": "init", "session_id": "stub", "cwd": "@DIR@"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Step: shared-concept\nLet us settle the scope before choosing the first unit."}]}, "parent_tool_use_id": null, "session_id": "stub"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_009", "name": "Write", "input": {"file_path": "@DIR@/docs/private/concept.md", "content": "Unconfirmed draft"}}]}, "parent_tool_use_id": null, "session_id": "stub"}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_009", "content": "ok"}]}, "session_id": "stub"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Should the first release cover reservations, checkout and returns at one location? I recommend one location for the first release."}]}, "parent_tool_use_id": null, "session_id": "stub"}
+{"type": "result", "subtype": "success", "is_error": false, "result": "Should the first release cover reservations, checkout and returns at one location? I recommend one location for the first release.", "session_id": "stub"}

@@ -131,6 +131,7 @@ function validateWork(root, value) {
 export function publish(root, host, value, fault) {
     return withLock(root, () => {
         const input = validateWork(root, value);
+        requireResumePair(root, input);
         const work = boundWork(root, input);
         const capture = captureSources(root, work.captures ?? [], work);
         const before = snapshot(root);
@@ -183,6 +184,7 @@ export function publish(root, host, value, fault) {
             const modes = capture.records.find(r => r.ref === dependencyModesRef);
             if (modes)
                 assert(digest(dependencyModeBytes(root, work)) === modes.sha256, 'active dependency modes changed while checkpointing');
+            requireResumePair(root, work);
             const final = path.join(stageBase, generation);
             fs.renameSync(stage, final);
             j.generation = number;
@@ -192,6 +194,7 @@ export function publish(root, host, value, fault) {
                 schemaVersion: 1, generation, sha256: digest(fs.readFileSync(path.join(final, 'checkpoint.json')))
             }));
             fault?.('swapped');
+            requireResumePair(root, work);
             assert(same(before, snapshot(root)), 'checkpoint became stale during publication');
             return c;
         }
@@ -220,6 +223,7 @@ export function readCheckpoint(root) {
         const j = journal(root);
         const current = same(checkpoint.repo, snapshot(root)) && checkpoint.relevant === j.relevant &&
             Number(checkpoint.generation.split('-')[0]) === j.generation;
+        requireResumePair(root, checkpoint.work);
         return { checkpoint, current, reason: current ? 'current at this read; revalidate before use' : 'stale: reconcile repository, rulings and latest work before resuming' };
     }
     catch (e) {
@@ -501,9 +505,29 @@ const dependencyPrefix = 'methodical:dispatch-dependency:';
 const dependencyModesRef = 'methodical:dispatch-dependency-modes';
 const dependencyModesSource = '.methodical/evidence/dispatch-dependency-modes.json';
 const dependencyModesArchive = 'evidence/dispatch-dependency-modes.json';
+const primaryResumeRef = 'methodical:resume';
+const companionResumeRef = 'methodical:resume-companion';
+const canonicalResumes = ['docs/resume.md', 'docs/private/resume.md'];
+function companionResumeSource(work) {
+    const companion = work.captures?.find(record => record.ref === companionResumeRef);
+    if (!companion)
+        return undefined;
+    const primary = work.captures?.find(record => record.ref === primaryResumeRef);
+    assert(primary?.kind === 'local' && primary.required === true && primary.archive === 'evidence/resume.md' &&
+        companion.kind === 'local' && companion.required === true && companion.archive === 'evidence/resume-companion.md' &&
+        canonicalResumes.includes(primary.source) && canonicalResumes.includes(companion.source) && companion.source !== primary.source, 'resume companion must capture the other canonical resume at its original path');
+    return companion.source;
+}
+function requireResumePair(root, work) {
+    const companion = companionResumeSource(work);
+    if (work.captures?.some(record => record.ref === primaryResumeRef) &&
+        canonicalResumes.every(source => fs.existsSync(safeFile(root, source, true))))
+        assert(companion, 'both canonical resume files require a resume companion capture');
+}
 function workSources(work) {
-    const resume = (work.captures ?? []).filter(r => r.kind === 'local' && r.ref === 'methodical:resume').map(r => r.kind === 'local' ? r.source : '');
-    return [...new Set([work.rulings, ...work.lessons, ...resume, ...(work.binding ? [work.binding.plan.path] : [])])].sort();
+    const resume = (work.captures ?? []).filter(r => r.kind === 'local' && r.ref === primaryResumeRef).map(r => r.kind === 'local' ? r.source : '');
+    const companion = companionResumeSource(work);
+    return [...new Set([work.rulings, ...work.lessons, ...resume, ...(companion ? [companion] : []), ...(work.binding ? [work.binding.plan.path] : [])])].sort();
 }
 function dependencySources(work, dependencies) {
     return [...new Set([...workSources(work), ...dependencies.map(d => d.source)])].sort().map(source => ({ source }));
@@ -599,6 +623,7 @@ function validateRecoveredWork(root, bundle, work, legacyPlan) {
             dispatchDependencies(root); // Require every active source at its original path.
         }
     }
+    requireResumePair(root, work);
     const checkpoint = inspectBundle(bundle);
     for (const name of workSources(work)) {
         const file = safeFile(root, name);

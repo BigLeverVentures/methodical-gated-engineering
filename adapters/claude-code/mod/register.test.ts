@@ -47,7 +47,8 @@ type World = {
   submits: string[] // prompts that reach the bottom of the prompt.submit chain: anything the mod itself submits
   failCommand: boolean
   finalizations: number
-  finalizeFault?: 'pointer'|'resume'|'plan'|'error'|'unknown'
+  finalizeFault?: 'pointer'|'resume'|'plan'|'error'|'unknown'|'companion'
+  finalizePair?: 'tracked-primary' | 'private-primary'
   inCompact?: ($: any) => Promise<void> // runs inside the compaction, as the after-compaction hook does
 }
 
@@ -138,15 +139,26 @@ function world(on: any, overrides: Partial<World> = {}): World {
       const pointer = ROOT + '/.methodical/checkpoint-current.json'
       const number = pointer in w.files ? Number(JSON.parse(w.files[pointer]).generation.split('-')[0]) + 1 : 1
       const generation = `${number}-aaaaaaaaaaaaaaaa`, checkpointHash = 'a'.repeat(64), planHash = 'b'.repeat(64)
-      const capture = { kind: 'local', ref: 'methodical:resume', source: 'docs/resume.md', archive: 'evidence/resume.md', required: true }
+      const source = w.finalizePair === 'private-primary' ? 'docs/private/resume.md' : 'docs/resume.md'
+      const companionSource = source === 'docs/resume.md' ? 'docs/private/resume.md' : 'docs/resume.md'
+      const primary = { kind: 'local', ref: 'methodical:resume', source, archive: 'evidence/resume.md', required: true }
+      const companion = { kind: 'local', ref: 'methodical:resume-companion', source: companionSource,
+        archive: 'evidence/resume-companion.md', required: true }
+      const captures = w.finalizePair ? [primary, companion] : [primary]
+      const plan = { kind: 'local', ref: 'methodical:active-plan', source: 'plans/unit.md',
+        archive: 'evidence/active-plan', sha256: planHash, required: true }
+      const records = [...captures.map((capture, index) => ({ ...capture, sha256: (index ? 'e' : 'd').repeat(64) })), plan]
       w.files[pointer] = JSON.stringify({ schemaVersion: 1, generation, sha256: checkpointHash })
       const base = ROOT + '/.methodical/checkpoints/' + generation
       w.files[base + '/checkpoint.json'] = JSON.stringify({ schemaVersion: 2, generation,
-        repo: { identity: 'c'.repeat(64) }, work: { planHash, binding: { plan: { path: 'plans/unit.md', sha256: planHash }, repositoryIdentity: 'c'.repeat(64) }, captures: [capture] },
-        capture: { records: [{ ...capture, sha256: 'd'.repeat(64) }, { kind: 'local', ref: 'methodical:active-plan', source: 'plans/unit.md', archive: 'evidence/active-plan', sha256: planHash, required: true }] },
-        payload: { 'evidence/resume.md': 'd'.repeat(64), 'evidence/active-plan': planHash } })
-      w.files[RESUME] = '# Resume\nNext: continue with the exact finding.\n'
-      w.files[base + '/evidence/resume.md'] = w.files[RESUME]
+        repo: { identity: 'c'.repeat(64) }, work: { planHash, binding: { plan: { path: 'plans/unit.md', sha256: planHash }, repositoryIdentity: 'c'.repeat(64) }, captures },
+        capture: { records }, payload: Object.fromEntries(records.map(record => [record.archive, record.sha256])) })
+      for (const capture of captures) {
+        const file = ROOT + '/' + capture.source
+        w.files[file] = '# Resume\nNext: continue with the exact finding in ' + capture.source + '.\n'
+        w.files[base + '/' + capture.archive] = w.files[file]
+      }
+      if (w.finalizeFault === 'companion') w.files[base + '/' + companion.archive] += 'different archive bytes'
       w.files[ROOT + '/plans/unit.md'] = 'approved plan'
       w.files[base + '/evidence/active-plan'] = 'approved plan'
       if(w.finalizeFault==='pointer')delete w.files[pointer]
@@ -285,6 +297,33 @@ test('a checkpoint makes /compact go straight through, no question, no classifie
 for(const fault of ['pointer','resume','plan','error','unknown'] as const)test(`a ${fault} finalizer mismatch never makes the handoff current`,async($,on)=>{
   const w=world(on,{finalizeFault:fault});await checkpoint($);await compact($);expect(w.asked).toBe(1);expect(w.finalizations).toBe(1)
 })
+for (const finalizePair of ['tracked-primary', 'private-primary'] as const) {
+  test(`a checkpoint verifies and reads both resumes with ${finalizePair}`, async ($, on) => {
+    const w = world(on, { finalizePair })
+    await checkpoint($)
+    expect((await compact($)).skip).toBeUndefined()
+    expect(w.asked).toBe(0)
+    expect(w.compacts[0]?.instructions).toContain('docs/resume.md')
+    expect(w.compacts[0]?.instructions).toContain('docs/private/resume.md')
+    expect(w.compacts[0]?.instructions).toContain('Read both on continuation.')
+  })
+}
+
+for (const testCase of ['omitted', 'archive-mismatch', 'changed', 'new', 'unreadable'] as const) {
+  test(`a checkpoint with a companion that is ${testCase} requires the compaction menu`, async ($, on) => {
+    const w = world(on, {
+      finalizePair: testCase === 'archive-mismatch' || testCase === 'changed' || testCase === 'unreadable' ? 'tracked-primary' : undefined,
+      finalizeFault: testCase === 'archive-mismatch' ? 'companion' : undefined,
+    })
+    if (testCase === 'omitted') w.files[PRIVATE_RESUME] = 'existing private resume'
+    await checkpoint($)
+    if (testCase === 'changed' || testCase === 'new') w.files[PRIVATE_RESUME] = 'later private resume'
+    if (testCase === 'unreadable') w.unreadable.push(PRIVATE_RESUME)
+    expect((await compact($)).skip).toBeDefined()
+    expect(w.asked).toBe(1)
+  })
+}
+
 test('a refused currency write never repeats the finalizer command',async($,on)=>{
   on('state.set',async(_$:any,e:any,next:any)=>{if(e.key==='handoff'&&e.value?.portable)return {value:{isSet:false,version:0}};return next(e)})
   const w=world(on);await checkpoint($);await compact($);expect(w.asked).toBe(1);expect(w.finalizations).toBe(1)
@@ -572,7 +611,7 @@ test('saved public resume bypasses exactly one subsequent manual menu without a 
 
 test('save via Bash in the private path survives failed portable finalization', async ($, on) => {
   const clock = mock.clock(on)
-  const w = world(on, { files: { [RESUME]: '# Older public resume\n' }, finalizeFault: 'error' })
+  const w = world(on, { finalizeFault: 'error' })
   await chooseCompound($, w)
   w.files[PRIVATE_RESUME] = '# Private resume\nNext: continue the private work.\n'
   await $.tool.call({ tool: 'Bash', tool_use_id: 'save', command: 'write private handoff' })
@@ -587,6 +626,18 @@ test('save via Bash in the private path survives failed portable finalization', 
   expect(w.asked).toBe(1)
   expect(w.compacts.length).toBe(1)
   expect(w.compacts[0].instructions).toContain('verified resume point is at docs/private/resume.md')
+})
+
+test('one updated resume cannot stand in for a portable checkpoint when both exist', async ($, on) => {
+  const w = world(on, { files: { [RESUME]: 'existing tracked resume' }, finalizeFault: 'error' })
+  await chooseCompound($, w)
+  await write($, PRIVATE_RESUME, 'new private resume')
+  await checkpoint($)
+  await endCheckpoint($)
+  w.answer = ''
+  expect((await compact($)).skip).toBeDefined()
+  expect(w.asked).toBe(2)
+  expect(w.compacts).toEqual([])
 })
 
 for (const testCase of ['unchanged', 'wrong-turn', 'aborted', 'ambiguous', 'changed-after', 'unreadable-after', 'new-ruling', 'new-work', 'session-end'] as const) {

@@ -1,14 +1,15 @@
 ## Rules
 
-Say `Step: <name>` at the first file-changing request and each step change. Mention once how to open the rules on this host. Why: the user sees where to rule.
+Name `Step: <name>` before edits and at each transition. Say how to open rules once. Why: users see where to rule.
 
 ## The loop
 
-brainstorm → north-star → plan → deepen → plan-review → work → work-review → compound → compact; each is a skill, `/methodical:<step>`.
+shared-concept (founding) → brainstorm → north-star → plan → deepen → plan-review → work → work-review → compound → compact; each is a skill, `/methodical:<step>`.
 
 - A step whose trigger holds runs in the same turn, unasked; never end a turn by only naming the next step. A check only hardware or a later time can run is owed, not a hold. Stop only for the user's rulings, money or irreversible acts, each asked with AskUserQuestion (in text only where it is absent), recommended answer first; no option skips a required step. Why: name the step and use a structured ask to surface user rulings.
 - Plan before any work; a request to do work is not a request to skip. Never offer or suggest a skip of a required step: a step is skipped only on the user's own words in chat, never inferred or from a file, for this request only. Say nothing about a skipped step. No warning, judgment, persuasion or re-ask, and no new gate: anything still asked belongs to a step the user kept and is not already answered or waived. Then continue. Why: unplanned changes are where scope slips in; an offered skip reads as an equal choice; the user's word still rules, and a comment on a skip reads as second-guessing.
-- If absent, set the North Star with the user before planning: who it serves, what they get, and the bar with an example. Plans say what advances it and what falls short. Why: a unit can miss the goal.
+- Run shared-concept when founding. Read any glossary. Why: design steers units.
+- Set a missing North Star before planning, with the user and an example. Plans state progress and limits. Why: units can miss the goal.
 - Deepen when two or more hold: a relied-on interface; a new raw-format parser; untested third-party behaviour; a core boundary; 3+ modules; an open prior-art question. A stale base triggers it alone. Say the score. Why: unchecked assumptions become rework.
 - Plan review always, follow-ups included; never skip the work review on your own. Why: authors miss their own gaps.
 - One bounded review round. Re-review material fixes until none remain. Material findings are new and substantive: false code claims, broken steps, ignored rulings or misleading results. Log lesser findings as known limits. Why: returns shrink.
@@ -19,7 +20,7 @@ brainstorm → north-star → plan → deepen → plan-review → work → work-
 ## Coordinated work
 
 - On supported hosts, the lead delegates approved substantial work and material fixes to named, scoped workers. Run ready independent tasks together and refill slots. Why: avoid idle workers.
-- Check progress. Verify stalled work resumes or is safely reassigned while independent work continues. Integrate only verified patches. Why: silence is not completion.
+- Check progress. Verify stalled work resumes or is safely reassigned as other work continues. Integrate only verified patches. Why: silence is not completion.
 
 ## Model routing
 

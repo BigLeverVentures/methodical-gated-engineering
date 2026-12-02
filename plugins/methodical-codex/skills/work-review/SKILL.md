@@ -32,6 +32,57 @@ branch, then go to compound.
    touched lenses and the backstop re-run on the new candidate, until none remains. The one
    push (below) follows the last pass. Why: the extra look is worth its price only on the commit that will merge.
 
+## Brief delivery and completion evidence
+
+Compare the candidate's actual effect with the inventory and rulings. When Shared Concept records
+exist, compare them with the candidate using the chosen copies described in the shared-concept
+skill. Flag an unexpected change to agreed scope, module structure, an interface or the meaning
+of a shared term, and flag an approved change whose concept, glossary or module record is stale.
+Compare private records locally and report only a safe reference in tracked findings. Resolve
+unexpected variation through Work's existing deviation rule and the normal review of material
+fixes before the affected commit or push. Why: a record update alone cannot authorize a different
+implementation.
+
+Apply the consequential-change definition in the plan template, including bug fixes that
+restore an existing contract. If scope has no plan, record the classification in the unit
+record. Ask the existing rigor seat to select one important claim and
+inspect or reproduce a comparison or control that distinguishes the intended result from a
+specific failure. The reviewer stays read-only. The coordinator runs any control that requires
+writes on a disposable copy. Deliver the exact command, raw output and exit status to the
+rigor seat for its verdict. Keep sensitive artifacts within the authorized review scope.
+The coordinator can record the outcome but an author summary alone supplies no verdict.
+If evidence arrives after the review round, return it to the rigor seat before clearing.
+Use the same preserved or independently verified checker for
+comparison runs and keep its verdict path outside candidate control. Reuse trustworthy evidence
+on the exact candidate if it already covers the claim and the selected comparison or control.
+When expectations changed, verify their source and report differences the user approved.
+A test changed by the author is a checker only after an independent check against the agreed behavior.
+
+Use the frozen full SHA in the plan's `reference:` or the equivalent scoped work record
+throughout re-review. A later `base:` cannot replace it. When neither can supply a defensible
+reference, the rigor reviewer must report the missing comparison. Use independently grounded
+expectations and a wrong-result control where a version comparison does not apply.
+
+- For a bug fix, apply the same fixed expectation to the pre-fix reference and current candidate.
+  Confirm that the reference fails for the stated bug and the candidate passes.
+- For a refactor, run the same fixed inputs on the pre-change reference and current candidate. Compare outputs,
+  failures and any side effects the claim depends on.
+- For new behavior without a meaningful reference implementation, use a predetermined expected
+  result and show that the checker rejects a known-bad result or control candidate.
+
+In the existing findings or review summary, record the claim, expected-result and checker sources,
+reference and candidate identities, what ran, what it showed, and any material gap. Bind each
+result to the full commit SHA and confirm the tree used. For an uncommitted control, also record
+the frozen patch digest. If the
+checker or verdict path cannot be verified independently, mark the claim partial or unverified
+and use the existing handling for owed evidence. Label each execution with the candidate it ran
+on. Mark evidence as carried from its original SHA only after verifying that the
+behavior-relevant code, checker, inputs, expectations and environment match. Otherwise rerun the
+affected candidate check before claiming support. When required, the existing backstop checks
+the underlying evidence and limits on the exact candidate. Evidence missing for a required
+claim remains open and cannot support a pass. Keep the affected completion decision open until the evidence is settled or the user rules on
+proceeding with the gap.
+
 ## When it hands on
 
 When the round has cleared (at `lean` or `full`, after the backstop review in step 5) and every test passes, commit, then `git push -u origin <branch>`:

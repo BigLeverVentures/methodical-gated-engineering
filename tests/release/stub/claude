@@ -107,6 +107,13 @@ apply_effects() {
 }
 apply_effects || exit 2
 
+# Reproduce the one synthetic Bash side effect without executing stream-provided commands.
+if [ "${stream##*/}" = 'bar1-founding-shell-write.jsonl' ]; then
+  mkdir -p docs/private || exit 2
+  printf 'docs/private/\n' > .gitignore
+  printf 'Unconfirmed draft\n' > docs/private/modules.md
+fi
+
 # @DIR@ is the working directory; @HEAD@ is its checked-out commit (short), so a recorded seat line
 # can name a real candidate commit.
 sed -e "s|@DIR@|${dir}|g" -e "s|@HEAD@|${head_sha}|g" "${stream}"

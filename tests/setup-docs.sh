@@ -19,7 +19,8 @@ status=0
 fail() { echo "FAIL setup-docs: ${1}"; status=1; }
 
 # Row path | the plugin file that writes it | the row's "Written by" cell, exactly.
-pinned='docs/north-star.md|skills/north-star/SKILL.md|`north-star`, with you
+pinned='docs/north-star.md|skills/north-star/SKILL.md|`north-star` or Shared Concept, with you
+docs/concept.md|skills/shared-concept/SKILL.md|`shared-concept`, with you
 docs/brainstorms/|skills/brainstorm/SKILL.md|`brainstorm`
 docs/plans/|skills/plan/SKILL.md|`plan`
 docs/solutions/README.md|skills/compound/SKILL.md|`compound`
@@ -65,8 +66,8 @@ inside 'put a line in `CLAUDE.md` that makes a cloud session say Methodical is m
 inside 'keep the cloud for work that needs no gates'
 inside "Methodical runs all of your project's tests before every commit and before every review, and your repository defines what those are."
 inside '(docs/setup.md#which-checks-run-before-a-commit)'
-inside "If your project's North Star already lives elsewhere, put a short \`docs/north-star.md\` in place"
-inside 'The skills read that file and do not follow a link inside it.'
+inside 'If your project already has a goals document, bring it to North Star intake or a founding Shared Concept session.'
+inside 'Reviewers use the approved North Star in the repository.'
 inside 'compare `gitCommitSha` for `methodical@methodical` in `~/.claude/plugins/installed_plugins.json` with the newest commit on `main` of the marketplace repository'
 inside 'The marketplace follows `main` unless it was added with a `#ref`'
 inside 'A session keeps what it loaded when it started: one started after the installed commit last changed is current'
@@ -76,7 +77,7 @@ inside 'do not read the defaults as a pass'
 if [ -f "${setup}" ]; then
   for s in 'claude plugin list' '/reload-plugins' '/methodical:rules' '## Cloud sessions do not run Methodical' \
            'claude --cloud' 'We have not tested it' '!.claude/reviewer-roster.md' \
-           "Claude Code's documentation says this" '## Which checks run before a commit' \
+           "Claude Code's documentation says this" 'Or let the `north-star` step write it from your document: say yes when it asks whether you have one, then @-mention, attach, paste or link it (paste it or export it to PDF if it is a Word file)' '## Which checks run before a commit' \
            '1. **Run the loop where the plugin loads, and use the cloud for the build.**' \
            '2. **Put a stopgap line in `CLAUDE.md`.**' '3. **Use the cloud only for work that does not need the gates.**' \
            'Do not assume you have Methodical' 'is only an instruction in the' \

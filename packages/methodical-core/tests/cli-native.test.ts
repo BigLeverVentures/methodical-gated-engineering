@@ -202,6 +202,66 @@ test('CLI cancels only unreserved preparation and keeps its terminal history', (
   a.notEqual(run(['hook','codex','/unused-package'],event(f.root,'codex',intent.marker)).status,0);
  } finally { f.cleanup(); }
 });
+test('finalization binds both original resume files and rejects stale or substituted companion evidence', () => {
+ const f = fixture();
+ const destination = f.root + '-dual-recovery';
+ try {
+  const tracked = 'docs/resume.md', privateResume = 'docs/private/resume.md';
+  fs.appendFileSync(path.join(f.root, '.gitignore'), 'docs/private/\n');
+  fs.mkdirSync(path.join(f.root, 'docs/private'), {recursive: true});
+  fs.writeFileSync(path.join(f.root, tracked), 'Tracked handoff\n');
+  f.git('add', '.gitignore', tracked);
+  f.git('commit', '-qm', 'track only the public resume');
+  const binding = success(['checkpoint-binding', f.root, 'codex', 'plans/active.md', 'app.txt']);
+  const primary = {kind: 'local', ref: 'methodical:resume', source: tracked, archive: 'evidence/resume.md', required: true};
+  const work = {binding, planHash: binding.plan.sha256, step: 'compact', nextAction: 'Continue the handoff.',
+   rulings: 'rulings.md', lessons: [], findings: [], reviewDebt: [], evidence: [], captures: [primary]};
+  const finalize = ['checkpoint-finalize', f.root, 'codex'];
+  a.equal(success(finalize, work).current, true);
+  fs.writeFileSync(path.join(f.root, privateResume), 'Private interview\n', {mode: 0o600});
+  a.equal(success(['status', f.root]).current, false);
+  a.match(run(finalize, work).stderr, /both canonical resume files/);
+  const companion = {kind: 'local', ref: 'methodical:resume-companion', source: privateResume,
+   archive: 'evidence/resume-companion.md', required: true};
+  const withCompanion = {...work, captures: [primary, companion]};
+  fs.writeFileSync(path.join(f.root, 'docs/private/unrelated.md'), 'Unrelated private state');
+  a.match(run(finalize, {...work, captures: [primary, {...companion, source: 'docs/private/unrelated.md'}]}).stderr,
+   /other canonical resume/);
+  const receipt = success(finalize, withCompanion);
+  const archive = path.join(f.root, '.methodical/checkpoints', receipt.generation);
+  a.equal(fs.readFileSync(path.join(archive, companion.archive), 'utf8'), 'Private interview\n');
+  const modes = JSON.parse(fs.readFileSync(path.join(archive, 'evidence/dispatch-dependency-modes.json'), 'utf8'));
+  a.equal(modes[privateResume], 0o600);
+  a.equal(success(['verify', f.root, archive, 'post-restore']).pass, true);
+  const clone = spawnSync('git', ['clone', '-q', '--local', f.root, destination], {encoding: 'utf8'});
+  a.equal(clone.status, 0, clone.stderr);
+  a.equal(success(['verify', destination, archive, 'pre-restore']).pass, true);
+  a.notEqual(run(['verify', destination, archive, 'post-restore']).status, 0);
+  for (const capture of success(['inspect', archive]).capture.records) {
+   const file = path.join(destination, capture.source);
+   fs.mkdirSync(path.dirname(file), {recursive: true});
+   fs.copyFileSync(path.join(archive, capture.archive), file);
+  }
+  for (const [file, mode] of Object.entries(modes)) fs.chmodSync(path.join(destination, file), mode as number);
+  a.equal(success(['verify', destination, archive, 'post-restore']).pass, true);
+  a.equal(fs.readFileSync(path.join(destination, privateResume), 'utf8'), 'Private interview\n');
+  fs.chmodSync(path.join(f.root, privateResume), 0o644);
+  a.equal(success(['status', f.root]).current, false);
+  fs.chmodSync(path.join(f.root, privateResume), 0o600);
+  a.equal(success(['status', f.root]).current, true);
+  fs.appendFileSync(path.join(f.root, privateResume), 'More private state');
+  a.equal(success(['status', f.root]).current, false);
+  const invalid = run(['verify', f.root, archive, 'post-restore']);
+  a.equal(invalid.status, 1);
+  a.equal(JSON.parse(invalid.stdout).pass, false);
+  fs.unlinkSync(path.join(f.root, privateResume));
+  a.equal(success(['status', f.root]).current, false);
+  fs.writeFileSync(path.join(f.root, privateResume), 'Revised interview', {mode: 0o600});
+  a.equal(success(finalize, {...work, captures: [{...primary, source: privateResume}, {...companion, source: tracked}]}).current, true);
+  fs.unlinkSync(path.join(f.root, privateResume));
+  a.equal(success(['status', f.root]).current, false);
+ } finally { f.cleanup(); fs.rmSync(destination, {recursive: true, force: true}); }
+});
 test('ordinary compound writes and commit precede finalization; a later marker invalidates freshness', () => {
  const f=fixture(); let destination:string|undefined;
  try {

@@ -47,20 +47,46 @@ export function matchingPointer(bytes: string, receipt: FinalizationReceipt): bo
   try { const p = JSON.parse(bytes); return p.schemaVersion === 1 && p.generation === receipt.generation && p.sha256 === receipt.checkpointHash }
   catch { return false }
 }
-export function finalizationResume(bytes: string, receipt: FinalizationReceipt): { source: string; archive: string; plan: {source:string;archive:string} } | null {
+type ResumeCapture = { source: string; archive: string }
+
+export function otherResumePath(source: string): 'docs/resume.md' | 'docs/private/resume.md' | undefined {
+  if (source === 'docs/resume.md') return 'docs/private/resume.md'
+  if (source === 'docs/private/resume.md') return 'docs/resume.md'
+}
+
+export function finalizationResume(bytes: string, receipt: FinalizationReceipt):
+  (ResumeCapture & { companion?: ResumeCapture; plan: ResumeCapture }) | null {
   try {
     const c = JSON.parse(bytes), w = c.work, b = w.binding
     if (c.schemaVersion !== 2 || c.generation !== receipt.generation || !/^[a-f0-9]{64}$/.test(w.planHash) ||
       b.plan.sha256 !== w.planHash || b.repositoryIdentity !== c.repo.identity) return null
-    const r = c.capture.records.find((r: any) => r.ref === 'methodical:resume')
     const safe = (value: unknown): value is string => typeof value === 'string' && value.length > 0 &&
       !value.startsWith('/') && !/[\\\0]/.test(value) && !value.split('/').some(part => part === '' || part === '.' || part === '..')
-    if (!r || r.kind !== 'local' || r.required !== true || !safe(r.source) || !r.source.endsWith('/resume.md') ||
-      !safe(r.archive) || !r.archive.startsWith('evidence/') || !/^[a-f0-9]{64}$/.test(r.sha256) || c.payload[r.archive] !== r.sha256 ||
-      !w.captures.some((x: any) => x.kind === 'local' && x.required === true && x.ref === r.ref && x.source === r.source && x.archive === r.archive)) return null
-    const plan=c.capture.records.find((x:any)=>x.ref==='methodical:active-plan')
-    if(!/^[a-f0-9]{64}$/.test(b.repositoryIdentity) || !safe(b.plan.path) || !plan || plan.kind!=='local' || plan.required!==true || plan.source!==b.plan.path || plan.sha256!==w.planHash || !safe(plan.archive) || !plan.archive.startsWith('evidence/') || c.payload[plan.archive]!==w.planHash)return null
-    return { source: r.source, archive: r.archive, plan: {source:plan.source,archive:plan.archive} }
+    const readCapture = (ref: string, archive: string): ResumeCapture | null => {
+      const records = c.capture.records.filter((r: any) => r.ref === ref)
+      const requests = w.captures.filter((r: any) => r.ref === ref)
+      const r = records[0], request = requests[0]
+      if (records.length !== 1 || requests.length !== 1 || !r || !request || r.kind !== 'local' ||
+          r.required !== true || !safe(r.source) || r.archive !== archive ||
+          !/^[a-f0-9]{64}$/.test(r.sha256) || c.payload[r.archive] !== r.sha256 ||
+          request.kind !== 'local' || request.required !== true || request.source !== r.source ||
+          request.archive !== r.archive) return null
+      return { source: r.source, archive: r.archive }
+    }
+    const primary = readCapture('methodical:resume', 'evidence/resume.md')
+    if (!primary || !primary.source.endsWith('/resume.md')) return null
+    const companionRef = 'methodical:resume-companion'
+    let companion: ResumeCapture | undefined
+    if (c.capture.records.some((r: any) => r.ref === companionRef) || w.captures.some((r: any) => r.ref === companionRef)) {
+      const other = readCapture(companionRef, 'evidence/resume-companion.md')
+      if (!other || other.source !== otherResumePath(primary.source)) return null
+      companion = other
+    }
+    const plan = c.capture.records.find((x: any) => x.ref === 'methodical:active-plan')
+    if (!/^[a-f0-9]{64}$/.test(b.repositoryIdentity) || !safe(b.plan.path) || !plan || plan.kind !== 'local' ||
+        plan.required !== true || plan.source !== b.plan.path || plan.sha256 !== w.planHash || !safe(plan.archive) ||
+        !plan.archive.startsWith('evidence/') || c.payload[plan.archive] !== w.planHash) return null
+    return { ...primary, ...(companion ? { companion } : {}), plan: { source: plan.source, archive: plan.archive } }
   } catch { return null }
 }
 
@@ -87,10 +113,11 @@ export const STEER_DECLINED =
   ' The user chose to compact without compounding for this compaction only; do not re-offer it for this compaction.'
 
 // Compaction instructions, including the verified resume location when available.
-export function steered(instructions: string | undefined, declined: boolean, resume?: string): string {
+export function steered(instructions: string | undefined, declined: boolean, resume?: string, companion?: string): string {
   const base = instructions ?? ''
-  const path = resume ? ` The verified resume point is at ${resume}. Read it on continuation.` : ''
-  return `${base ? `${base}\n` : ''}${STEER}${declined ? STEER_DECLINED : ''}${path}`
+  const path = resume ? ` The verified resume point is at ${resume}.` : ''
+  const read = path && (companion ? ` The companion resume is at ${companion}. Read both on continuation.` : ' Read it on continuation.')
+  return `${base ? `${base}\n` : ''}${STEER}${declined ? STEER_DECLINED : ''}${path}${read}`
 }
 
 // Both offers (the first, at a percent of the window, and the last, before the host's threshold) say

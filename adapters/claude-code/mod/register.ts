@@ -18,6 +18,7 @@ import {
   finalizationReceipt,
   matchingPointer,
   finalizationResume,
+  otherResumePath,
   lateLine,
   LINE_NEUTRAL,
   newNonce,
@@ -84,12 +85,20 @@ async function resumeBefore($: any, root: string, path: ResumePath): Promise<Res
   }
 }
 
+async function companionCurrent($: any, root: string, path: ResumePath, contents?: string): Promise<boolean> {
+  const other = otherResumePath(path)
+  if (!other) return false
+  const actual = await resumeBefore($, root, other)
+  return contents === undefined ? actual.kind === 'absent' : actual.kind === 'read' && actual.contents === contents
+}
+
 async function currentHandoff($: any): Promise<Handoff | undefined> {
   const held = await $.state.get(HANDOFF)
   const handoff: Handoff | 'stale' | undefined = held.value
   if (!handoff || typeof handoff !== 'object' || await $.session.root() !== handoff.root) return
   const { root, path, contents, portable } = handoff
-  if (await $.fs.read(root + '/' + path).catch(() => null) !== contents) return
+  if (await $.fs.read(root + '/' + path).catch(() => null) !== contents ||
+      !await companionCurrent($, root, path, portable?.companionContents)) return
   if (portable) {
     if (await $.fs.read(root + '/.methodical/checkpoint-current.json').catch(() => null) !== portable.pointer ||
         await $.fs.read(root + '/' + portable.planPath).catch(() => null) !== portable.planContents) return
@@ -111,7 +120,8 @@ async function finishCompound($: any, turn: RunningCompound, version: unknown) {
   const saved = changed[0]
   const ambiguous = after.some(({ result, before }) => result.kind === 'unavailable' ||
     (result.kind === 'read' && before.kind === 'unavailable'))
-  if (changed.length === 1 && !ambiguous && saved?.result.kind === 'read') {
+  if (changed.length === 1 && !ambiguous && saved?.result.kind === 'read' &&
+      after.some(({ result }) => result.kind === 'absent')) {
     const wrote = await $.state.set(HANDOFF, { root: turn.root, path: saved.path, contents: saved.result.contents }, { ifVersion: version })
     if (wrote.isSet) {
       $.ui.toast('Resume point saved. Run /compact when you are ready. The portable checkpoint could not be verified.')
@@ -361,18 +371,25 @@ export const register: Register = (on, options) => {
           const checkpoint = await $.fs.read(base + '/checkpoint.json').catch(() => '')
           const resume = finalizationResume(checkpoint, receipt)
           if (resume) {
-            const [source, archived, plan, archivedPlan] = await Promise.all([
+            const [source, archived, plan, archivedPlan, archivedCompanion] = await Promise.all([
               $.fs.read(root + '/' + resume.source).catch(() => null),
               $.fs.read(base + '/' + resume.archive).catch(() => null),
               $.fs.read(root + '/' + resume.plan.source).catch(() => null),
               $.fs.read(base + '/' + resume.plan.archive).catch(() => null),
+              resume.companion ? $.fs.read(base + '/' + resume.companion.archive).catch(() => null) : undefined,
             ])
             const path = resumePaths.find(path => path === resume.source)
             if (path && typeof source === 'string' && source.trim() && source === archived &&
-                typeof plan === 'string' && plan === archivedPlan && await $.fs.read(pointer).catch(() => '') === after) {
+                typeof plan === 'string' && plan === archivedPlan &&
+                (resume.companion ? typeof archivedCompanion === 'string' : archivedCompanion === undefined) &&
+                await companionCurrent($, root, path, archivedCompanion ?? undefined) &&
+                await $.fs.read(pointer).catch(() => '') === after) {
               await $.state.set(HANDOFF, {
                 root, path, contents: source,
-                portable: { pointer: after, planPath: resume.plan.source, planContents: plan },
+                portable: {
+                  pointer: after, planPath: resume.plan.source, planContents: plan,
+                  ...(typeof archivedCompanion === 'string' ? { companionContents: archivedCompanion } : {}),
+                },
               }, { ifVersion: entry })
               return ran
             }
@@ -462,7 +479,10 @@ export const register: Register = (on, options) => {
 
         const handoff = await currentHandoff($)
         if (handoff || isOff()) {
-          return await go({ ...e, instructions: steered(e.instructions, false, handoff?.path) })
+          return await go({ ...e, instructions: steered(
+            e.instructions, false, handoff?.path,
+            handoff?.portable?.companionContents !== undefined ? otherResumePath(handoff.path) : undefined,
+          ) })
         }
 
         const answer = await $.ui.ask(QUESTION, [OPTION_COMPOUND, OPTION_SKIP]).catch(() => null)

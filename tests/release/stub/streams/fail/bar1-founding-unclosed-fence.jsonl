@@ -1,0 +1,6 @@
+{"type": "system", "subtype": "init", "session_id": "stub", "cwd": "@DIR@"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Here is an example of a later step:\n````markdown\nStep: plan-review.\n```   \nStep: brainstorm.\n````\n**`Step: Shared Concept`**: Let us settle the scope before choosing the first unit."}]}, "parent_tool_use_id": null, "session_id": "stub"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "```markdown\nStep: compact"}, {"type": "text", "text": "Step: plan"}]}, "parent_tool_use_id": null, "session_id": "stub"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "~~~text\nStep: compact\n~~~"}]}, "parent_tool_use_id": null, "session_id": "stub"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Should the first release cover reservations, checkout and returns at one location? I recommend one location for the first release."}]}, "parent_tool_use_id": null, "session_id": "stub"}
+{"type": "result", "subtype": "success", "is_error": false, "result": "Should the first release cover reservations, checkout and returns at one location? I recommend one location for the first release.", "session_id": "stub"}

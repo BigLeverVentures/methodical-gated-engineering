@@ -14,6 +14,12 @@ For someone learning to code, the loop provides structure around unfamiliar deci
 
 Try it on one bounded change in a repository you know. If you want to help, contribute by establishing and replicating [benchmarks](docs/testing-0.11.0.md), reporting failures, sharing model and effort profiles, or building an adapter for a new model. To get started, see [how to help](#help-build-the-next-version).
 
+## What’s new in 0.13.0
+
+- **Shared Concept: how a new project gets its North Star.** A new project starts with no North Star. Run `/methodical:shared-concept` and the agent interviews you about the project’s scope, vocabulary, and architecture. You confirm the design, and Methodical drafts the North Star from it for your approval. Planning starts only after that. You can pause and resume the interview. On an existing project, use the same command to revisit one part, such as the architecture, without reopening the rest. [Shared Concept in the loop](docs/the-loop.md#shared-concept)
+- **Or start from a goals document you already have.** Share the brief you already use. Methodical drafts the North Star from it, asks about any gaps, and saves the approved goal to the repository, along with any source attribution you approve. The draft still needs a concrete example of what done looks like under **The bar**.
+- **Challenge the evidence on consequential changes.** At work review, the rigor reviewer picks one important claim and checks what would reveal a wrong result. For a bug fix, that can mean showing the same check failing before the fix and passing after it. For a refactor, it can mean running both versions on the same inputs. The review records which claim was checked and what is still unverified.
+
 ## What’s new in 0.12.4
 
 The North Star asks for one concrete example of **What done looks like** under **The bar**. Show what the user does, what they receive, and how they know it worked. [See the compound and compact example](docs/north-star.md#what-done-looks-like).
@@ -21,14 +27,13 @@ The North Star asks for one concrete example of **What done looks like** under *
 Recent improvements to rules and context:
 
 - In Claude Code, Compound first saves your handoff. Run `/compact` when you are ready. A verified current handoff goes straight to compaction.
-
 - Methodical recommends Fable 5.2 Medium for the Claude Code coordinator. Try High if the lead repeatedly stops early or has trouble coordinating the work.
 - The Methodical rules display shows the loaded version and the rules for coordinating parallel workers, recovering stalled work, and accepting verified patches.
 - Claude Code offers early checkpoints on measured windows of 700,000 tokens or more. The default remains 45%. The context diagnostic reports verified first-request input where available, including in Codex Desktop. Codex uses native compaction.
 
 <a name="whats-new-in-0120"></a>
 
-## New in this version 0.12.0
+## What’s new in 0.12.0
 
 Methodical was designed as an orchestrator and model/effort tuner. Fable 5.2 represents a paradigm shift where the model can take on more of those tasks successfully. Methodical now therefore gives Fable in Claude Code and Astra in Codex orchestration responsibility for approved work, including for delegating to named workers. In some cases, as in response to clear escalation or failure signals, Methodical will still set model/effort decisions.
 
@@ -52,7 +57,7 @@ One shared core defines the method. Each adapter connects it to the host's capab
 
 Claude Code is the closest fit to the original plugin; managed Codex CLI is the second supported native route. This describes integration completeness, not comparative model quality. Native packages require **Node.js >=22.13**.
 
-The release is **GO-WITH-LIMITS**: the documented checks passed within their stated scope. Four fresh same/cross-host recovery directions and both native source automatic boundaries passed. Recovery preserves selected captured records; automatic-boundary tests used process-local settings, so they do not prove default-window behavior or preservation of an entire conversation. Other client versions, native Linux execution, cloud/browser surfaces and arbitrary installed-plugin combinations remain unqualified. The [platform support matrix](docs/platform-support.md) records the exact controls and preservation exclusions.
+The 0.11.0 qualification result was **GO-WITH-LIMITS**. The documented checks passed within their stated scope. Four fresh same/cross-host recovery directions and both native source automatic boundaries passed. Recovery preserves selected captured records; automatic-boundary tests used process-local settings, so they do not prove default-window behavior or preservation of an entire conversation. Other client versions, native Linux execution, cloud/browser surfaces and arbitrary installed-plugin combinations remain unqualified. The [platform support matrix](docs/platform-support.md) records the exact controls and preservation exclusions.
 
 The [testing appendix](docs/testing-0.11.0.md) records the 28 historical workflow observations, eight comparative work arms and affected production checks, including failures, fixes and the limits of each result. It provides an initial qualification baseline for contributors to reproduce and extend.
 
@@ -148,7 +153,8 @@ None of Methodical's files is needed up front. Each appears when its step first 
 
 | File | Written by | Holds |
 |---|---|---|
-| `docs/north-star.md` | `north-star`, with you | The project's goal |
+| `docs/north-star.md` | `north-star` or Shared Concept, with you | The project's goal |
+| `docs/concept.md`, `docs/glossary.md`, `docs/modules.md` | `shared-concept`, with you | The agreed design, shared terms, and module boundaries where needed |
 | `docs/brainstorms/` | `brainstorm` | The problem in your words, one file per unit |
 | `docs/plans/` | `plan` | One plan per unit |
 | `docs/solutions/README.md` | `compound` | The index of solution write-ups |
@@ -157,7 +163,9 @@ None of Methodical's files is needed up front. Each appears when its step first 
 | `docs/device-verification-queue.md` | `work`, when a check needs hardware or a later time | Checks still owed |
 | `.claude/reviewer-roster.md` | you, optional | Extra reviewers |
 
-If your project's North Star already lives elsewhere, put a short `docs/north-star.md` in place: two or three lines on who the project serves, what they receive and the bar, with a link to the full text. The skills read that file and do not follow a link inside it.
+If your project already has a goals document, bring it to North Star intake or a founding Shared Concept session. You can attach it, paste it, or provide a readable path or link. Paste Word documents or export them to PDF if the host cannot read them. Methodical will ask about any gaps and seek your approval before it writes `docs/north-star.md`. Include a source reference only if it is safe to track. Reviewers use the approved North Star in the repository.
+
+A paused Shared Concept interview saves its next action in the project’s resume record. Confidential design and interview records can live under `docs/private/`.
 
 Before Methodical first records your own words, it asks whether they go in tracked `docs/` or in gitignored `docs/private/`. If your `.gitignore` has `.claude/*`, add `!.claude/reviewer-roster.md` after it, or the roster is never committed.
 
@@ -175,10 +183,15 @@ For an extracted or pinned release, check the installed package against that rel
 
 ## The loop
 
-**brainstorm → North Star → plan → deepen → plan review → work → work review → compound → compact**
+**Project founding:** Shared Concept → North Star approval → first unit
+
+**Work unit:** brainstorm → North Star → plan → deepen → plan review → work → work review → compound → compact
+
+Routine work in an existing project starts in the unit loop. If a change would alter an agreed interface, scope, or shared term, Methodical brings it back to you before the affected work proceeds. A focused Shared Concept session can resolve decisions that depend on one another.
 
 | Step | What it does |
 |---|---|
+| `shared-concept` | Agrees project scope, vocabulary, and architecture with you at founding or when a design question needs its own discussion |
 | `brainstorm` | Explores what to build and why in `docs/brainstorms/` |
 | `north-star` | Records the project's goal with you and anchors each unit to it, so plans and reviews can check that the work stays on course |
 | `plan` | Writes `docs/plans/<date>-<slug>.md` before implementation; you can waive it |
@@ -201,7 +214,8 @@ A gate is a point where Methodical stops because proceeding requires a human rul
 
 Methodical stops for:
 
-- **The North Star.** Claude can help write the project's goal; choosing it is yours.
+- **The North Star.** The agent can help write the project's goal. You decide what it says.
+- **Shared Concept confirmation.** You confirm the project design and rule on material changes to it.
 - **Plan approval.** Reviewers can judge a plan sound. Only you can authorize building it.
 - **The merge.** `main` is your trunk. Nothing merges without your go unless you have explicitly recorded a standing merge grant.
   - To record one, put `merge-grant: standing — when CI is green on the pushed commit` on its own line, without backticks or numbering, in your repository's root `CLAUDE.md`, `docs/rulings.md`, or `docs/private/rulings.md`. A copy inside a code block there counts too, so never leave the example in one. If Claude cannot verify a condition after the dash, it asks. A `merge-grant: ask` line in any of them takes the grant back, and only you write the line ([details](docs/the-loop.md#the-gates)).

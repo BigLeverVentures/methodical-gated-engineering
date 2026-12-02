@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0
+
+- Add `/methodical:shared-concept`: an interview on scope, vocabulary, and architecture that produces a new project’s North Star. It can be resumed, or used to revisit one part of an existing project.
+- Draft the North Star from an existing goals document, ask about gaps, and save approved source attribution.
+- The work-review rigor reviewer tests one consequential claim against what would expose it as wrong, and records what was checked and what remains unverified.
+
 ## 0.12.4
 
 - Add **What done looks like** under **The bar** in the North Star template and skill. Methodical's own North Star shows the Claude Code compound and compact flow.

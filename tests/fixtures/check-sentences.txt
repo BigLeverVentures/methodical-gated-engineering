@@ -3,9 +3,11 @@ plugins/methodical/rules/rules.md: - Deepen when two or more hold: a relied-on i
 plugins/methodical/rules/rules.md: Claude Code compacts with a verified handoff
 plugins/methodical/rules/rules.md: - Commit each logical unit once its tests pass, conventional message, unasked
 plugins/methodical/rules/rules.md: - Check progress
-plugins/methodical/rules/rules.md: Verify stalled work resumes or is safely reassigned while independent work continues
+plugins/methodical/rules/rules.md: Verify stalled work resumes or is safely reassigned as other work continues
 plugins/methodical/rules/rules.md: Integrate only verified patches
 plugins/methodical/rules/rules.md: Census: searches, checks the North Star
+plugins/methodical/rules/user-words.md: Verify that `docs/private/` is ignored before writing private material
+plugins/methodical/skills/brainstorm/SKILL.md: **Check whether the agreed design needs attention.** Apply matching prior rulings first
 plugins/methodical/skills/compact/SKILL.md: ## First, the compound check
 plugins/methodical/skills/compact/SKILL.md: Otherwise, check whether this stretch solved anything non-obvious that is not yet written up
 plugins/methodical/skills/compact/SKILL.md: When the Claude Code adapter handles `/compact`, it compacts directly with a verified current handoff
@@ -52,9 +54,16 @@ plugins/methodical/skills/deepen/SKILL.md: Each finding says whether it was **ex
 plugins/methodical/skills/deepen/SKILL.md: **Seat them.** Research seats run on the worker's row, or on the decider's row when the plan's `escalation:` is `lean` or `full` (Escalation in `${CLAUDE_PLUGIN_ROOT}/reference/seat-selection.md`); the code-grounded and rigor seats that check the plan's claims against the code run on the decider's row
 plugins/methodical/skills/deepen/SKILL.md: If a check would cost money or cannot be undone, stop and ask with AskUserQuestion
 plugins/methodical/skills/deepen/SKILL.md: **Fold the findings into the plan** as a new revision: update the inventory, approach and tests; record what changed and why at the top
+plugins/methodical/skills/plan-review/SKILL.md: For consequential changes, verify the approved plan will pin the full behavior reference when comparing versions, or name an independent expectation and control when comparison does not apply.
 plugins/methodical/skills/plan/SKILL.md: Why: a reviewer can only check a plan against the code it was written for, and a stale base is itself a reason to deepen.
-plugins/methodical/skills/plan/SKILL.md: **Write acceptance tests the person served would recognise**, each with how it is run and what counts as a pass
+plugins/methodical/skills/plan/SKILL.md: **Write acceptance tests the person served would recognise**, trace each to the intended result, and state how it is checked and what counts as a pass
+plugins/methodical/skills/plan/SKILL.md: The planner proposes the classification and plan review checks it
+plugins/methodical/skills/plan/SKILL.md: Use a stable baseline for preserved behavior and an existing test, specification or approved example for changed behavior
 plugins/methodical/skills/plan/SKILL.md: **Commit the plan.** If the repo is on `main`, first create the unit's branch (see the work skill), so the plan and its work merge together.
+plugins/methodical/skills/shared-concept/SKILL.md: For distinct responsibilities, sketch proposed named modules, their public contracts, implementation details they hide and boundary checks
+plugins/methodical/skills/shared-concept/SKILL.md: A greenfield project may keep this sketch in its concept record
+plugins/methodical/skills/shared-concept/SKILL.md: Commit the tracked records under the project's normal checks and keep private records untracked
+plugins/methodical/skills/shared-concept/SKILL.md: On recovery, check that unit record before repeating the return or goal intake
 plugins/methodical/skills/work-review/SKILL.md: --- name: work-review description: "Review a finished build on its branch against its plan, with reviewer seats matched to the code's language, before it merges
 plugins/methodical/skills/work-review/SKILL.md: Use when the work step's tests pass and the plan's approach is done, or when the user asks for a review of a branch's changes
 plugins/methodical/skills/work-review/SKILL.md: **Fix the range.** The base is the plan's `base:` if it resolves to a commit, otherwise `git merge-base main HEAD`
@@ -65,6 +74,14 @@ plugins/methodical/skills/work-review/SKILL.md: **Run the round per seat-selecti
 plugins/methodical/skills/work-review/SKILL.md: A trivial diff (seat-selection.md, Trivial diffs) gets one seat; after each fix run all of the project's tests, then commit; a fix commit in the review never narrows
 plugins/methodical/skills/work-review/SKILL.md: **At `lean` or `full`, run the backstop review** once the round clears, its fixes are committed and the tests are green: the rigor lens on the backstop's row over `<plan base>..HEAD`, its seat line naming the candidate commit it saw
 plugins/methodical/skills/work-review/SKILL.md: Why: the extra look is worth its price only on the commit that will merge.
+plugins/methodical/skills/work-review/SKILL.md: Deliver the exact command, raw output and exit status to the rigor seat for its verdict
+plugins/methodical/skills/work-review/SKILL.md: Use the same preserved or independently verified checker for comparison runs and keep its verdict path outside candidate control
+plugins/methodical/skills/work-review/SKILL.md: When expectations changed, verify their source and report differences the user approved
+plugins/methodical/skills/work-review/SKILL.md: A test changed by the author is a checker only after an independent check against the agreed behavior.
+plugins/methodical/skills/work-review/SKILL.md: If the checker or verdict path cannot be verified independently, mark the claim partial or unverified and use the existing handling for owed evidence
+plugins/methodical/skills/work-review/SKILL.md: Mark evidence as carried from its original SHA only after verifying that the behavior-relevant code, checker, inputs, expectations and environment match
+plugins/methodical/skills/work-review/SKILL.md: Otherwise rerun the affected candidate check before claiming support
+plugins/methodical/skills/work-review/SKILL.md: When required, the existing backstop checks the underlying evidence and limits on the exact candidate
 plugins/methodical/skills/work-review/SKILL.md: When the round has cleared (at `lean` or `full`, after the backstop review in step 5) and every test passes, commit, then `git push -u origin <branch>`: every unit, the branch only, never `main`
 plugins/methodical/skills/work-review/SKILL.md: Why: a reviewed branch that lives on one machine is lost with it, and the merge ask then names something the user can see
 plugins/methodical/skills/work-review/SKILL.md: Then say `Step: compound` and continue with the compound skill on this branch in the same turn; do not merge yet
@@ -91,9 +108,11 @@ plugins/methodical/reference/native-routing.md: The adapter overlay supplies the
 plugins/methodical/reference/native-routing.md: Managed Codex CLI workers use the packaged `dispatch-cli ROOT INTENT-ID` command, whose core validates and reserves the bound intent before launching the CLI with selected settings and exact sealed stdin
 plugins/methodical/reference/native-routing.md: Run deterministic checks as tools
 plugins/methodical/reference/native-routing.md: Finish indexed lessons, the resume point, verbatim rulings, relevant-state records, tests and commits before publishing
+plugins/methodical/reference/native-routing.md: The verified handoff is bound to both original files
 plugins/methodical/reference/native-routing.md: The final tool invocation is exactly the overlay's Node helper, with absolute package, repository and Work input paths, the host `claude-code` or `codex`, and no chained shell commands:
 plugins/methodical/reference/native-routing.md: This command publishes the selected records and current routing state, then runs read-only freshness verification in the same process
-plugins/methodical/reference/native-routing.md: If portable finalization cannot be verified, the mod can independently verify the resume save from that checkpoint turn
+plugins/methodical/reference/native-routing.md: If portable finalization cannot be verified, the mod can independently verify a single resume save from that checkpoint turn
+plugins/methodical/reference/native-routing.md: When both resume files exist, both must carry verified portable evidence
 plugins/methodical/reference/native-routing.md: A verified same-session save can carry a later manual `/compact` past the offer if the handoff is still current
 plugins/methodical/reference/native-routing.md: Read the resume records, inspect the bundle and run read-only pre/post verification on a compatible destination
 plugins/methodical/reference/native-routing.md: Verify semantics against current work before continuing

@@ -72,7 +72,7 @@ target="$(sed -E "s|${re}|\\2/\\3.md|" <<<"${added}")"
 grep -q -F -- "## ${category}/" "${index}" || fail "index: no '## ${category}/' heading"
 
 # --- the other two templates keep the sections their skills name -------------------------------
-for h in '## Who it serves' '## What they receive' '## The bar' '## Deliberately left out'; do
+for h in '## Who it serves' '## What they receive' '## The bar' '## Deliberately left out' 'Source: <the title of the document this summarises; or a web link only for a public page, never a sharing link or one with a key or a query string in it; or a path inside this repository;' 'never a path on one machine>. The document is the source, but reviews judge against this file and never open the source' 'Delete the Source line unless this was drafted from a document'; do
   need "${templates}/north-star.md" "${h}" "north-star template"
 done
 for h in '**Protocol, in order.**' '**A pass**' '**A fail**' '**Cost.**'; do

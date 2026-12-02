@@ -48,7 +48,11 @@ Its fields describe the completed semantic work; runtime hooks cannot infer them
 
 Replace placeholders with current values and use empty arrays where there are no items. Set the resume
 source to the actual chosen path, including `docs/private/resume.md` when applicable. Declare additional
-required local support with distinct references and archive paths under `evidence/`; ignored support belongs
+required local support with distinct references and archive paths under `evidence/`. When both
+`docs/resume.md` and `docs/private/resume.md` exist, read both. Keep the chosen primary as
+`methodical:resume`; capture the other original path as required local `methodical:resume-companion`
+with archive `evidence/resume-companion.md`. Never copy a private resume into a tracked file.
+The verified handoff is bound to both original files. Other ignored support belongs
 under `.methodical/evidence/`. The runtime captures the selected rulings, lessons, resume and active reference at their original paths
 and modes, including ignored private locations; it never scans a private directory. Never capture
 credentials or raw transcripts. Local captures are bounded and required;
@@ -79,8 +83,9 @@ ruling, routing transition or relevant event needs another publication. Make no 
 handing control back for compact. Do not write a special resume marker afterward or treat chat text as
 success. Claude's mod corroborates the successful native finalizer result against its on-disk generation,
 checkpoint hash, active plan binding and captured resume. If portable finalization cannot be verified,
-the mod can independently verify the resume save from that checkpoint turn. A verified same-session save
-can carry a later manual `/compact` past the offer if the handoff is still current. Report the resume save
+the mod can independently verify a single resume save from that checkpoint turn. When both resume
+files exist, both must carry verified portable evidence. A verified same-session save can carry a later
+manual `/compact` past the offer if the handoff is still current. Report the resume save
 and the portable result separately. Codex relies on the runtime result and its supported manual compact action.
 
 ## Recovery

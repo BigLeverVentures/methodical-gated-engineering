@@ -24,6 +24,14 @@ decider's model and effort to draft it, and give that seat the base commit and t
 
 1. **Take the inventory from the code, not from memory.** Every file, module, interface and
    document the unit touches, with what changes.
+   When Shared Concept records exist, read the
+   chosen copies as described in the shared-concept skill. Use the agreed names for affected
+   modules and glossary terms. For each changed interface, record the current and proposed
+   contract, its ruling or unresolved question, and any project record the implementation must
+   update. Keep proposed contracts in the plan until implementation is approved. Put confidential
+   contract details in the chosen private record and use a safe reference in the tracked
+   inventory, such as a ruling label that keeps the details and private path confidential.
+   Why: the reviewer can see which changes need a decision and what the candidate must carry.
 2. **Look for prior art** in `docs/solutions/` and name what applies.
 3. **Score deepen against the always-on rules' triggers**, fill the Deepen score section, and say
    the score aloud ("Deepen score: 3 of 6, deepening; escalation: lean"). Below 2, run it anyway
@@ -37,8 +45,20 @@ decider's model and effort to draft it, and give that seat the base commit and t
    review revision recomputes only when no such edit is recorded. Work reads the approved plan's
    line. Why: the level is decided where the risk is known, and the user's edit outranks the
    computation.
-4. **Write acceptance tests the person served would recognise**, each with how it is run and what
-   counts as a pass.
+4. **Write acceptance tests the person served would recognise**, trace each to the intended result,
+   and state how it is checked and what counts as a pass. Keep partial or missing required evidence
+   visible; a completed process alone is not acceptance.
+
+   Apply the consequential-change definition in the plan template, including bug fixes that
+   restore an existing contract. The planner proposes the classification and plan review
+   checks it. Describe the behavior that must change and the behavior that must remain true.
+   Pin the full pre-change commit in `reference:` when comparing versions. Freeze the field at
+   approval and change it only by a recorded ruling. Keep it separate from the moving `base:`.
+   Use `none` for new behavior without a comparison version and record the independent
+   expected-result source and wrong-result control. Use a stable baseline for preserved behavior and an existing
+   test, specification or approved example for changed behavior. Identify the source, state any
+   approved differences from the reference and name a comparison or control for an important
+   claim. Resolve ambiguous expectations through the existing plan clarification path.
 5. **Record rulings** in the Rulings section as they are given, after you read
    `${PLUGIN_ROOT}/rules/user-words.md` and follow it.
 6. **Commit the plan.** If the repo is on `main`, first create the unit's branch (see the work

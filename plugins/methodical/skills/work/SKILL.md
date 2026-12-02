@@ -78,6 +78,20 @@ split. Keep independent reviews, material-fix re-reviews and any required backst
    inside history that looks finished; a pushed branch survives the machine, so a unit whose review
    the user skips is still pushed.
 
+## Before affected actions
+
+If implementation reveals a material change to the agreed scope, module structure, interface or
+meaning of a shared term, identify the difference and use the existing deviation rule before
+making the affected edit. Continue independent authorized work and use the approved plan as
+the source of implementation authority.
+
+For authorized changes, reconcile the chosen concept, glossary and module records with the
+candidate before its first affected commit or push. Include tracked updates with the implementation
+that changes the contract, so work review sees both. Keep private records in their chosen location
+and available for local comparison. Keep private documentation and confidential contract
+notes out of commits and tracked inventories. Why: the candidate and its description need to
+agree even if closure comes later.
+
 ## Owed verification
 
 If an acceptance test needs real hardware, an environment this machine does not have (a phone, a

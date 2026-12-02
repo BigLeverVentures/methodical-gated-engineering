@@ -22,6 +22,17 @@ then ask "Approve this plan?" with the native structured-question tool, after an
    plan's `escalation:` line selecting the seats (Escalation, in the same file), then print the seat
    lines.
 
+If Shared Concept records exist, use the chosen copies described in the shared-concept skill.
+Compare the inventory and proposed behavior with the agreed scope, module boundaries and glossary.
+Flag a missing before-and-after contract or any material design change without a ruling or
+open question. Route unresolved material decisions to the existing question and approval
+sequence below. Use private contract details locally under the project's recorded preference.
+Keep them out of tracked records and state any limits on reviewer access.
+Why: the plan approval is the authority to implement an agreed design change.
+
+For consequential changes, verify the approved plan will pin the full behavior reference when
+comparing versions, or name an independent expectation and control when comparison does not apply.
+
 ## When it hands on
 
 A material finding is fixed and re-reviewed in the same turn. When the round has cleared, set the plan's front matter to `state: reviewed` and commit it. Then

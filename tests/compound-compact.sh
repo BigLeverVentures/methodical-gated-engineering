@@ -60,6 +60,10 @@ reference="${plugin}/reference/native-routing.md"
 for expected in 'checkpoint-binding' 'methodical:resume' 'checkpoint-finalize' 'policyHash' 'profileHash' 'current: true' 'same process' 'waiver' 'without forcing this protocol'; do
   has "${reference}" "${expected}"
 done
+has "${compact}" 'read both canonical resume files when present'
+has "${reference}" 'required local `methodical:resume-companion`'
+has "${reference}" 'with archive `evidence/resume-companion.md`.'
+has "${plugin}/rules/user-words.md" 'A scoped private ruling overrides the project default'
 # Closure keeps its merge ask byte for byte (structured-asks.sh pins the options line too).
 has "${compound}" 'To ask, ask "Merge when green?" with AskUserQuestion and stop; this is the unit'"'"'s one merge ask:'
 

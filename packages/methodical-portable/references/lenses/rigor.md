@@ -26,6 +26,11 @@ reach the user.
    order-preserving encodings, exact counts or dates, hashes of low-entropy values, and linkage
    across records. A mapping can leak while every string it emits looks clean.
 
+For a consequential work-review challenge, render the verdict from independent results or the
+exact command, raw observed output and exit status. Confirm the fixed behavior reference,
+the candidate actually executed, and whether the evidence distinguishes the stated failure.
+Missing required evidence stays open even when the author's report says it passed.
+
 ## Report
 
 Each finding with the case that triggers it and the evidence. `material: yes` for an act that

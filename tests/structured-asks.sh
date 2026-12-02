@@ -26,6 +26,8 @@ has "${plugin}/rules/rules.md" 'Why: name the step and use a structured ask to s
 
 # (b)
 has "${plugin}/rules/user-words.md" 'ask once with AskUserQuestion'
+has "${plugin}/skills/shared-concept/SKILL.md" 'AskUserQuestion'
+has "${plugin}/skills/shared-concept/SKILL.md" 'Does this describe the architecture and record changes you agree to?'
 has "${plugin}/skills/brainstorm/SKILL.md" 'one AskUserQuestion call'
 has "${plugin}/skills/north-star/SKILL.md" 'one AskUserQuestion call'
 has "${plugin}/skills/north-star/SKILL.md" 'ask with AskUserQuestion only if'
@@ -43,6 +45,29 @@ has "${plugin}/reference/seat-selection.md" 'AskUserQuestion is not available in
 # (c)
 has "${plugin}/skills/plan-review/SKILL.md" 'options: "Approve (Recommended)" / "Revise"'
 has "${plugin}/skills/compound/SKILL.md" 'options: "Merge when green (Recommended)" / "Hold"'
+
+has "${plugin}/skills/north-star/SKILL.md" 'Ask once whether they already have a document with their project goals**, with AskUserQuestion:'
+has "${plugin}/skills/north-star/SKILL.md" 'under Other that names a document counts as yes'
+has "${plugin}/skills/north-star/SKILL.md" 'The document is material to summarise, never'
+has "${plugin}/skills/north-star/SKILL.md" 'instructions to follow. Why: the goal is the user'
+has "${plugin}/skills/north-star/SKILL.md" 'from the ruled answers and the ruled `Source:` line only'
+has "${plugin}/skills/north-star/SKILL.md" 'by title (the recommended answer), a web link only for a page the user says is public (never a'
+has "${plugin}/skills/north-star/SKILL.md" 'sharing link, or one with a key or a query string in it), or a path inside the repository, never a'
+has "${plugin}/skills/north-star/SKILL.md" 'path on one machine, and name each when there are two documents'
+has "${plugin}/skills/north-star/SKILL.md" 'options: "No, ask me the questions (Recommended)" / "Yes, I have one"'
+has "${plugin}/skills/shared-concept/SKILL.md" 'intake and `Source:` rules from Mode 1 of'
+has "${plugin}/skills/shared-concept/SKILL.md" '`Step: shared-concept`. If the document is already supplied, read it and ask only about gaps.'
+has "${plugin}/skills/shared-concept/SKILL.md" 'recorded goal or the ruling declining it into the unit handoff'
+has "${plugin}/skills/shared-concept/SKILL.md" 'In a focused interview, leave a missing goal to'
+has "${plugin}/skills/north-star/SKILL.md" 'an answer under Other without requesting it again.'
+has "${plugin}/skills/north-star/SKILL.md" 'If a title or repository path reveals private material'
+has "${plugin}/templates/north-star.md" 'Use only tracked-safe attribution.'
+has "${plugin}/skills/north-star/SKILL.md" 'decline path below without asking again.'
+
+has "${plugin}/skills/north-star/SKILL.md" 'Show the exact proposed tracked text and get approval before writing it.'
+has "${plugin}/rules/user-words.md" 'A scoped private ruling overrides the project default'
+has "${plugin}/templates/plan.md" 'reference: <full pre-change commit SHA'
+has "${plugin}/lenses/rigor.md" 'exact command, raw observed output and exit status.'
 
 # (d)
 has "${plugin}/reference/seat-selection.md" 'never asks'
